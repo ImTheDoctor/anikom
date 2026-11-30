@@ -3,6 +3,27 @@ import { AUTH_API_ORIGIN, AUTH_API_URL } from "@/lib/auth-api";
 import { getHomeContent } from "@/lib/home-content";
 import type { Locale } from "@/lib/i18n";
 
+function normalizeUploadUrl(value: unknown): string | null {
+  if (typeof value !== "string" || !value) return null;
+
+  if (value.startsWith("/uploads/")) {
+    return new URL(value, `${AUTH_API_URL}/`).toString();
+  }
+
+  try {
+    const asset = new URL(value);
+    const backend = new URL(AUTH_API_URL);
+
+    if (!asset.pathname.startsWith("/uploads/")) return value;
+
+    asset.protocol = backend.protocol;
+    asset.host = backend.host;
+    return asset.toString();
+  } catch {
+    return value;
+  }
+}
+
 // Public expert-directory API (GET /v1/expert/profiles*, backend Experts
 // module, contract v2 — Nov 2026). Server-side only: the pages are Server
 // Components and the same-origin /api/expert/* proxy is for browser calls.
@@ -92,7 +113,7 @@ function parseRosterItem(raw: unknown): ExpertRosterItem | null {
     slug: entry.slug,
     name: entry.name,
     role: typeof entry.role === "string" ? entry.role : "",
-    portraitUrl: typeof entry.portraitUrl === "string" ? entry.portraitUrl : null,
+    portraitUrl: normalizeUploadUrl(entry.portraitUrl),
     imageLabel:
       typeof entry.imageLabel === "string" ? entry.imageLabel : entry.name,
     directions: Array.isArray(entry.directions)
@@ -112,7 +133,7 @@ function parseCertificate(raw: unknown): ExpertCertificate | null {
     issuer: typeof entry.issuer === "string" ? entry.issuer : null,
     year: typeof entry.year === "string" ? entry.year : null,
     number: typeof entry.number === "string" ? entry.number : null,
-    scanUrl: typeof entry.scanUrl === "string" ? entry.scanUrl : null,
+    scanUrl: normalizeUploadUrl(entry.scanUrl),
     imageLabel: typeof entry.imageLabel === "string" ? entry.imageLabel : null,
   };
 }
