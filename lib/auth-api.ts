@@ -2,7 +2,7 @@
 // The trycloudflare tunnel is ephemeral — set AUTH_API_URL when it changes.
 export const AUTH_API_URL =
   process.env.AUTH_API_URL ??
-  "https://sand-shower-purchased-praise.trycloudflare.com";
+  "https://shaved-tions-implemented-statewide.trycloudflare.com";
 
 // The test API's CORS allowlist only accepts this origin (dev site URL);
 // server-side fetches send no Origin of their own, so it is set explicitly.

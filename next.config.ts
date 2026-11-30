@@ -9,6 +9,9 @@ const backendUploads = new URL(AUTH_API_URL);
 const backendProtocol = backendUploads.protocol === "https:" ? "https" : "http";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    agentUpgrade: "security",
+  },
   cacheComponents: true,
   partialPrefetching: true,
   images: {
